@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy New Year, my love</title>
+<meta name="claude:search" content="A New Year 2027 greeting with pink ASCII art heart fireworks, a midnight countdown and a love letter to open.">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);background:#02030c}
+html,body{height:100%;margin:0}
+body{color:#d8fbff;font-family:'Share Tech Mono',monospace;overflow:hidden;background:#02030c}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:manipulation;cursor:crosshair}
+main{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;padding:0 16px;box-sizing:border-box;pointer-events:none}
+h1{margin:0;font:900 clamp(24px,7vw,56px) Orbitron,sans-serif;letter-spacing:.08em;background:linear-gradient(90deg,#ff5fa2,#fff,#ff2bd6,#ff5fa2);background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite;filter:drop-shadow(0 0 12px #ff5fa288)}
+@keyframes shine{to{background-position:300%}}
+p,button{pointer-events:auto}
+p{max-width:34em;margin:10px 0;padding:10px 16px;border:1px solid #ff5fa255;background:#05102399;backdrop-filter:blur(6px);box-shadow:0 0 18px #ff5fa233}
+button{margin:0 0 20px;padding:12px 26px;font:500 14px Orbitron,sans-serif;color:#fff;background:#ff2bd622;border:1px solid #ff2bd6;box-shadow:0 0 16px #ff2bd677;cursor:pointer}
+button:focus-visible,p:focus-visible{outline:2px solid #fff}
+#open{margin:0 0 10px}
+dialog{width:min(34em,88vw);max-height:80vh;overflow:auto;box-sizing:border-box;padding:24px;color:#eafcff;background:#070b22ee;border:1px solid #ff5fa288;box-shadow:0 0 30px #ff5fa255;line-height:1.6;font-family:'Share Tech Mono',monospace}
+dialog h2{margin:0 0 12px;font:500 20px Orbitron,sans-serif}.t{margin:0 0 14px}
+dialog button{margin:0}
+</style>
+</head>
+<body>
+<canvas aria-label="Fireworks sky. Tap to launch."></canvas>
+<main>
+<div id="cd" style="font:500 clamp(16px,5vw,28px) Orbitron,sans-serif;color:#ff5fa2;text-shadow:0 0 12px #ff5fa2"></div>
+<h1>HAPPY NEW YEAR BEBE</h1>
+<p>I wrote you something.</p>
+<button id="open">Open your letter</button>
+<div><button>Start the finale</button> <button id="snd" aria-pressed="false">Sound: off</button></div>
+</main>
+<dialog id="letter"><h2>hi bebe,</h2><div class="t">happy new year i know na may mga bad things na nang yare sayo this 2026 lost a love once get tired in your personal and family problems but always remember na may mga good things din na nang yare like you meet me you meet new friends</div><div class="t">so what i’m saying is don’t focus on negatives and positive be balance because if you focus to much on positive us humans won’t improve, acknowledge your problems and fix it in 2027 and i’m always here to help you and love you</div><div class="t">i know na di ka pa handa mag commit sa rs natin and i’m always ready to wait and love you</div><div class="t">i hope 2027 gives you a better year to breath on more positive and less negative energy to carry on i hope our study succeed less stress and a better world to live on</div><div class="t">basta bebe tandaan mo na nadito lang ako para sayo handang umiyak pag galit ka pero handa ding umiyak pag may problema ka kasama mo lang ako sa saya and sempre sa lungkot</div><div class="t">i love youu so muchh bebe</div><div class="t">your one and only engr😝</div><form method="dialog"><button>Close</button></form></dialog>
+<script>
+const cv=document.querySelector('canvas'),c=cv.getContext('2d'),TAU=Math.PI*2;
+let W,H,S,parts=[],rockets=[],stars=[],finale=0,tick=0,next=0,kind=0;
+const R=(a,b)=>a+Math.random()*(b-a),HUES=[330,345,300,45,355];
+function size(){const d=Math.min(devicePixelRatio,2);W=innerWidth;H=innerHeight;S=Math.min(W,H)/400;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);stars=Array.from({length:70},()=>[R(0,W),R(0,H*.8),R(0,TAU)])}
+function add(x,y,vx,vy,h,o){if(parts.length<2600)parts.push(Object.assign({x,y,vx,vy,h,l:1,d:R(.009,.016),g:.035,f:.955},o))}
+let ac,noise,sound=false,shake=0;
+function boom(){if(!sound)return;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime;s.buffer=noise;f.type='lowpass';f.frequency.setValueAtTime(R(500,1400),t);f.frequency.exponentialRampToValueAtTime(60,t+1);g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+1.1);s.connect(f).connect(g).connect(ac.destination);s.start()}
+document.getElementById('snd').onclick=e=>{if(!ac){ac=new AudioContext();noise=ac.createBuffer(1,ac.sampleRate*1.2,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}ac.resume();sound=!sound;e.target.textContent='Sound: '+(sound?'on':'off');e.target.setAttribute('aria-pressed',sound)};
+let counting=Date.now()<new Date(2027,0,1);
+function clock(){const s=Math.ceil((new Date(2027,0,1)-Date.now())/1000),z=n=>String(n).padStart(2,'0');document.getElementById('cd').textContent=s>0?`${z(s/3600|0)}:${z(s/60%60|0)}:${z(s%60)} to 2027`:'2027 IS HERE';if(s<=0&&counting){counting=false;finale=600;next=0}}
+clock();setInterval(clock,250);
+function burst(x,y,h,k){
+boom();if(!still)shake=7;
+for(let i=0;i<14;i++)add(x,y,R(-7,7)*S,R(-7,7)*S,50,{d:R(.02,.035),pop:1});
+add(x,y,0,0,h,{flash:1,d:.12,g:0});
+const v=R(4.5,6)*S;
+if(k==0)for(let i=0;i<170;i++){const z=R(-1,1),a=R(0,TAU),r=Math.sqrt(1-z*z);add(x,y,Math.cos(a)*r*v,Math.sin(a)*r*v,i%3?h:h+60)}
+if(k==1)for(let i=0;i<70;i++){const a=i/70*TAU;add(x,y,Math.cos(a)*v,Math.sin(a)*v*.4,h);add(x,y,Math.cos(a)*v*.5,Math.sin(a)*v*.5,h+150)}
+if(k==2)for(let i=0;i<90;i++){const t=i/90*TAU;add(x,y,16*Math.sin(t)**3*v/16,-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))*v/16,330,{g:.012,d:.01})}
+if(k==3)for(let i=0;i<130;i++){const a=R(0,TAU),s=R(.2,1)*v*.8;add(x,y,Math.cos(a)*s,Math.sin(a)*s,45,{g:.05,f:.965,d:R(.006,.009),tw:1})}
+if(k==4)for(let i=0;i<150;i++){const a=i*.21,s=i/150*v;add(x,y,Math.cos(a)*s,Math.sin(a)*s,h+i*1.5,{g:.015})}}
+function word(){const o=document.createElement('canvas'),q=o.getContext('2d');o.width=220;o.height=70;q.font='900 64px Orbitron,Arial';q.textAlign='center';q.fillText('2027',110,60);const a=q.getImageData(0,0,220,70).data,k=Math.min(W*.9/220,3.2);
+for(let y=0;y<70;y+=4)for(let x=0;x<220;x+=4)if(a[(y*220+x)*4+3]>128)add(W/2,H*.3,R(-12,12),R(-12,12),320+x*.25,{tx:W/2+(x-110)*k,ty:H*.28+(y-35)*k,d:.0045})}
+function launch(x=R(W*.12,W*.88),y=R(H*.1,H*.45)){rockets.push({x,y:H,sx:x,ty:y,h:HUES[Math.random()*HUES.length|0],k:[2,0,2,3,1,2,4][kind++%7]})}
+function draw(){
+tick++;
+shake*=.85;cv.style.transform=shake>.5?`translate(${R(-shake,shake)}px,${R(-shake,shake)}px) scale(1.04)`:'';
+c.globalCompositeOperation='source-over';c.fillStyle='rgba(2,3,12,.24)';c.fillRect(0,0,W,H);
+c.globalCompositeOperation='lighter';c.textAlign='center';c.textBaseline='middle';
+c.font='11px monospace';for(const s of stars){c.fillStyle=`rgba(160,210,255,${.12+.1*Math.sin(tick/30+s[2])})`;c.fillText('.',s[0],s[1])}
+if(--next<0){launch();if(finale>0||Math.random()<.3)launch();next=finale>0?R(5,10):R(30,55)}
+if(finale>0&&--finale==0)word();
+if(tick==90||tick%720==0)word();
+rockets=rockets.filter(r=>{r.y+=(r.ty-r.y)*.06-2;r.x=r.sx+Math.sin(tick/3)*1.5;c.font='bold 16px monospace';c.fillStyle='#fff';c.fillText('▲',r.x,r.y);add(r.x,r.y+10,R(-.4,.4),R(.5,2),40,{d:.06});if(r.y>r.ty+4)return true;burst(r.x,r.ty,r.h,r.k);return false});
+parts=parts.filter(p=>{p.l-=p.d;if(p.l<=0){if(p.pop)for(let i=0;i<7;i++)add(p.x,p.y,R(-2,2),R(-2,2),R(0,360),{d:.06,tw:1});return false}
+if(p.flash){const g=c.createRadialGradient(p.x,p.y,0,p.x,p.y,150*S);g.addColorStop(0,`hsla(${p.h},100%,70%,${p.l*.5})`);g.addColorStop(1,'transparent');c.fillStyle=g;c.fillRect(p.x-150*S,p.y-150*S,300*S,300*S);c.strokeStyle=`hsla(${p.h},100%,80%,${p.l})`;c.lineWidth=2;c.beginPath();c.arc(p.x,p.y,(1-p.l)*170*S+4,0,TAU);c.stroke();return true}
+if(p.tx!==undefined&&p.l>.25){p.x+=(p.tx-p.x)*.07;p.y+=(p.ty-p.y)*.07}else{if(p.tx!==undefined){p.tx=undefined;p.vx=R(-1,1);p.vy=R(-1,1);p.d=.012}p.vx*=p.f;p.vy=p.vy*p.f+p.g;p.x+=p.vx;p.y+=p.vy}
+if(p.tw&&Math.random()<.3)return true;
+const l=p.l;c.font=`bold ${l>.6?15:12}px monospace`;c.fillStyle=`hsla(${p.h},100%,${55+l*35}%,${Math.min(1,l*1.6)})`;c.fillText(l>.8?'@':l>.6?'#':l>.4?'*':l>.2?'+':'·',p.x,p.y);return true})}
+cv.addEventListener('pointerdown',e=>launch(e.clientX,e.clientY));
+document.querySelector('button').onclick=()=>{finale=300;next=0;if(still){still=false;requestAnimationFrame(loop)}};
+const dlg=document.getElementById('letter'),lines=[...dlg.querySelectorAll('.t')],full=lines.map(e=>e.textContent);let typing;
+function type(){clearInterval(typing);let i=0,n=0;lines.forEach(e=>e.textContent='');dlg.scrollTop=0;
+typing=setInterval(()=>{const e=lines[i];e.textContent=Array.from(full[i]).slice(0,++n).join('');e.scrollIntoView({block:'nearest'});if(n>=Array.from(full[i]).length){i++;n=0;if(i==full.length)clearInterval(typing)}},35)}
+dlg.addEventListener('click',e=>{if(e.target.tagName!='BUTTON'){clearInterval(typing);lines.forEach((l,i)=>l.textContent=full[i])}});
+document.getElementById('open').onclick=()=>{dlg.showModal();type()};
+const ob=document.getElementById('open'),label=ob.textContent;
+function lock(){const shut=Date.now()<new Date(2027,0,1);ob.disabled=shut;ob.style.opacity=shut?.6:1;ob.textContent=shut?'🔒 Opens January 1, 2027':label}
+lock();setInterval(lock,500);
+addEventListener('resize',size);size();launch();
+let last=0;var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function loop(t){if(t-last>15){last=t;draw()}requestAnimationFrame(loop)}
+if(still){burst(W/2,H*.3,185,0);for(let i=0;i<14;i++){next=99;draw()}}else requestAnimationFrame(loop);
+</script>
+</body>
+</html>
